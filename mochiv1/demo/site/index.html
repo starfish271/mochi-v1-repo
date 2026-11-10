@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}</style>
+</head>
+<body>
+<title>Mochi Demos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+  /* Layout: a short intro, then the two demos side by side (stacked on phones), then what's real and what's pretend. */
+  :root {
+    --bg: #F4F1FA; --fg: #04193F; --muted: #535C78; --panel: #FFFFFF; --line: #DCD5EC;
+    --accent: #780BF7; --accent-fg: #FFFFFF; --pink: #F489F6;
+    --display: "Space Grotesk", system-ui, sans-serif; --text: "Inter", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #12121C; --fg: #EDEBF7; --muted: #A9A6C2; --panel: #1C1C2A; --line: #2E2D42;
+    --accent: #B98CFF; --accent-fg: #12121C; --pink: #F489F6; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #12121C; --fg: #EDEBF7; --muted: #A9A6C2; --panel: #1C1C2A; --line: #2E2D42;
+    --accent: #B98CFF; --accent-fg: #12121C; --pink: #F489F6; color-scheme: dark }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--text);
+    padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  main { max-width: 860px; margin: 0 auto; display: grid; gap: 22px; }
+  h1 { font: 700 32px/1.15 var(--display); margin: 0; text-wrap: balance; }
+  h2 { font: 700 19px/1.3 var(--display); margin: 0; }
+  p { margin: 0; max-width: 65ch; }
+  .lede { color: var(--muted); font-size: 16px; margin-top: 6px; }
+  .demos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .demo { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .kicker { font: 600 12px var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .open { justify-self: start; display: inline-block; margin-top: 4px; background: var(--accent); color: var(--accent-fg); text-decoration: none;
+    font: 600 15px var(--text); padding: 10px 16px; border-radius: 12px; }
+  .open:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+  ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .facts { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; display: grid; gap: 8px; }
+</style>
+
+<main>
+  <header>
+    <h1>Mochi Demos</h1>
+    <p class="lede">A virtual pet on a small touchscreen that helps kids with their daily habits, and the phone app parents use to set it up. Both run right here in the browser; nothing to install.</p>
+  </header>
+
+  <div class="demos">
+    <section class="demo">
+      <span class="kicker">The device</span>
+      <h2>Mochi's screen</h2>
+      <p>The real firmware (280 × 240 pixels), with its PWR and BOOT buttons beside it. Tap and hold with the mouse.</p>
+      <ul class="muted">
+        <li>Home, tasks, Agenda and dress-up</li>
+        <li>Holding a task, timers, celebrations</li>
+        <li>School, bedtime, alarm, sleep and the watch</li>
+      </ul>
+      <a class="open" href="device/index.html">Open the device</a>
+    </section>
+
+    <section class="demo">
+      <span class="kicker">The parent app</span>
+      <h2>Setting up a Mochi</h2>
+      <p>The iPhone app, as a web page. It connects to pretend Mochis named Pip and Biscuit instead of Bluetooth.</p>
+      <ul class="muted">
+        <li>Pairing and the list of Mochis</li>
+        <li>Today's progress and battery</li>
+        <li>Editing tasks and the daily schedule</li>
+      </ul>
+      <a class="open" href="app/index.html">Open the app</a>
+    </section>
+  </div>
+
+  <section class="facts">
+    <h2>What's real and what's pretend</h2>
+    <p class="muted">The device demo is the same code that runs on the prototype board, starting on a school-day morning at 7:35; it doesn't save between visits. The app demo is the real app; changes you make to Pip and Biscuit stay only in your browser, and the device demo doesn't hear them (that needs Bluetooth and the real hardware). Art and font are placeholders licensed for the team's use, so please don't share this link publicly.</p>
+  </section>
+</main>
+
+</body>
+</html>

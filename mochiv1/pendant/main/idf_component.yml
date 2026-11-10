@@ -1,0 +1,6 @@
+# Libraries downloaded automatically by the IDF Component Manager on first build.
+dependencies:
+  idf: ">=6.0"
+  lvgl/lvgl: "9.6.0"                      # graphics library (same version as the simulator)
+  espressif/esp_lvgl_port: "2.9.0"        # connects LVGL to the display/touch + runs it in a task
+  espressif/esp_lcd_touch_cst816s: "1.1.2" # CST816T touch controller driver

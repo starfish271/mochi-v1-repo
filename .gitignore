@@ -1,0 +1,17 @@
+# Rebuilt automatically; keep them out of the repository
+build/
+build-web/
+mochiv1/pendant/managed_components/
+node_modules/
+.expo/
+dist/
+.venv/
+
+# Simulator saves (your own progress, not project files)
+mochi_sim_save.bin
+mochi_sim_plan.bin
+
+# Editor and system clutter
+.DS_Store
+.vscode/
+*.swp

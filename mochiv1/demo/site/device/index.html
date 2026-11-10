@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mochi Device Demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+  /* Layout: the device in the middle with its two side buttons; demo controls and notes below. */
+  :root {
+    --bg: #F4F1FA; --fg: #04193F; --muted: #535C78; --panel: #FFFFFF; --line: #DCD5EC;
+    --accent: #780BF7; --accent-soft: #EADBFF; --shell: #2A2F45; --shell-hi: #3B415C; --btn: #C9CCDA;
+    --display: "Space Grotesk", system-ui, sans-serif; --text: "Inter", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #12121C; --fg: #EDEBF7; --muted: #A9A6C2; --panel: #1C1C2A; --line: #2E2D42;
+    --accent: #B98CFF; --accent-soft: #2C2240; --shell: #0A0B12; --shell-hi: #23263A; --btn: #6B6F86; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #12121C; --fg: #EDEBF7; --muted: #A9A6C2; --panel: #1C1C2A; --line: #2E2D42;
+    --accent: #B98CFF; --accent-soft: #2C2240; --shell: #0A0B12; --shell-hi: #23263A; --btn: #6B6F86; color-scheme: dark }
+  html, body { margin: 0; }
+  [hidden] { display: none !important; }
+  html, body { overflow-x: hidden; }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--text);
+    padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  main { max-width: 760px; margin: 0 auto; display: grid; gap: 20px; }
+  h1 { font: 700 26px/1.2 var(--display); margin: 0; text-wrap: balance; }
+  .lede { color: var(--muted); margin: 4px 0 0; }
+  a { color: var(--accent); }
+  .stage { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
+  .shell { background: linear-gradient(160deg, var(--shell-hi), var(--shell)); padding: clamp(8px, 2.5vw, 18px); border-radius: 34px; box-shadow: 0 18px 40px rgba(4, 25, 63, .25); }
+  canvas { display: block; width: min(560px, calc(100vw - 150px)); aspect-ratio: 280 / 240; image-rendering: pixelated; border-radius: 8px; background: #000; touch-action: none; }
+  .side { display: grid; justify-items: center; gap: 6px; }
+  .side button { width: 18px; height: 64px; border-radius: 9px; border: 0; background: var(--btn); cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+  .side button:active, .side button.down { background: var(--accent); transform: scaleX(.85); }
+  .side button:focus-visible, .controls button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .side span { font: 600 11px var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 600 14px var(--text); }
+  .screen { position: relative; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .controls button { font: 600 14px var(--text); color: var(--accent); background: var(--panel); border: 1.5px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  .controls button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  h2 { font: 700 16px/1.3 var(--display); margin: 0 0 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td { padding: 6px 8px 6px 0; vertical-align: top; border-top: 1px solid var(--line); }
+  td:first-child { white-space: nowrap; font-weight: 600; width: 1%; padding-right: 16px; }
+  kbd { font: 600 12px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px; background: var(--bg); }
+  .note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  @media (prefers-reduced-motion: reduce) { .side button { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Mochi, on the device</h1>
+    <p class="lede">The real Mochi firmware, running in your browser. Click the screen to tap it, drag to scroll, and use the side buttons. It starts on a school-day morning at 7:35.</p>
+  </header>
+
+  <div class="stage">
+    <div class="side"><button id="pwr" aria-label="PWR button (left arrow; hold 2 seconds to power off)"></button><span>PWR</span></div>
+    <div class="shell"><div class="screen">
+      <canvas id="canvas" width="560" height="480" oncontextmenu="event.preventDefault()" tabindex="-1" aria-label="Mochi's screen"></canvas>
+      <div class="loading" id="loading">Loading Mochi…</div>
+    </div></div>
+    <div class="side"><button id="boot" aria-label="BOOT button (right arrow; hold to log a task, emote, or change mode on Agenda)"></button><span>BOOT</span></div>
+  </div>
+
+  <div class="controls" aria-label="Demo controls">
+    <button id="fast" aria-pressed="false">Fast-forward ×30</button>
+    <button id="next">Jump to the next task's time</button>
+    <button id="battery">Battery: none</button>
+    <button id="mode">Next mode (school, bedtime, alarm)</button>
+  </div>
+
+  <section>
+    <h2>Try these</h2>
+    <table>
+      <tr><td>Hold a task</td><td>Scroll down from Home (drag up) to a task, then press and hold its bubble until the green fill reaches the end. Or hold BOOT.</td></tr>
+      <tr><td>Move screens</td><td>PWR is the left arrow and BOOT the right one: Agenda, Home, Mochi. From Home only.</td></tr>
+      <tr><td>Hold BOOT</td><td>On a task: logs it. On Agenda: next mode. On Home or the Mochi screen: Mochi jumps for joy.</td></tr>
+      <tr><td>Hold PWR 2 s</td><td>"Power off?". In the demo, yes just turns the screen off; tap to wake.</td></tr>
+      <tr><td>Wait 40 s</td><td>The screen dims, then sleeps. Tap for the watch; slide up or press a button for Home.</td></tr>
+      <tr><td>Keyboard</td><td><kbd>←</kbd> <kbd>→</kbd> quick PWR / BOOT presses, <kbd>M</kbd> hold BOOT, <kbd>P</kbd> hold PWR, <kbd>F</kbd> fast-forward, <kbd>D</kbd> next task's time, <kbd>L</kbd> battery.</td></tr>
+    </table>
+    <p class="note">This is the same code that runs on the board, built for the web. Nothing is saved: reloading the page starts over. There's no vibration, and Bluetooth isn't part of the demo.</p>
+  </section>
+</main>
+
+<script>
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    print: function (t) { console.log(t); },
+    printErr: function (t) { console.warn(t); },
+    onRuntimeInitialized: function () {
+      document.getElementById('loading').hidden = true;
+      setTimeout(function () { document.title = 'Mochi Device Demo'; }, 0);   // the graphics library renames the tab at startup
+    }
+  };
+
+  function hold(el, which) {
+    var down = function (e) { e.preventDefault(); el.classList.add('down'); if (Module._web_button) Module._web_button(which, 1); };
+    var up = function () { el.classList.remove('down'); if (Module._web_button) Module._web_button(which, 0); };
+    el.addEventListener('pointerdown', down);
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { el.addEventListener(n, up); });
+    el.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) down(e); });
+    el.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') up(); });
+  }
+  hold(document.getElementById('pwr'), 0);
+  hold(document.getElementById('boot'), 1);
+
+  var levels = ['full (100%)', 'low (15%)', 'none'], li = 0;   // matches cycle_battery() in main.c
+  function act(id, n, after) {
+    document.getElementById(id).addEventListener('click', function () { if (Module._web_action) { Module._web_action(n); if (after) after(); } });
+  }
+  act('fast', 0, function () { var on = Module._web_speed() > 1; var b = document.getElementById('fast'); b.setAttribute('aria-pressed', String(on)); });
+  act('next', 1);
+  act('battery', 2, function () { li = (li + 1) % 3; document.getElementById('battery').textContent = 'Battery: ' + levels[li]; });
+  act('mode', 3);
+</script>
+<script src="moshi_sim.js"></script>
+</body>
+</html>
